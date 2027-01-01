@@ -121,6 +121,25 @@
           </label>
           <button id="ctrl-save-btn" type="submit" class="btn btn-primary" disabled>Save controls</button>
         </form>
+
+        <form id="role-form" class="card stack" style="margin-top: 16px;">
+          <h2>Team Access (Admin only)</h2>
+          <p class="muted tiny">Grant or revoke <code>admin</code> / <code>staff</code> access for a verified Forpet account. They must sign out and back in afterwards.</p>
+          <label class="field">
+            <span>User email</span>
+            <input id="role-email-input" type="email" required placeholder="teammate@gmail.com" />
+          </label>
+          <label class="field">
+            <span>Role</span>
+            <select id="role-select">
+              <option value="admin">Admin (full access)</option>
+              <option value="staff">Staff (review &amp; moderate)</option>
+              <option value="revoke">Revoke access</option>
+            </select>
+          </label>
+          <button id="role-save-btn" type="submit" class="btn btn-primary">Update role</button>
+          <p id="role-status" class="muted tiny hidden"></p>
+        </form>
       </section>
     </main>
   </div>

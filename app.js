@@ -533,3 +533,29 @@ $("controls-form").addEventListener("submit", async (e) => {
     $("ctrl-save-btn").disabled = false;
   }
 });
+
+$("role-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = $("role-email-input").value.trim().toLowerCase();
+  const role = $("role-select").value;
+  if (!email || !email.includes("@")) return;
+  const label = role === "revoke" ? `REVOKE admin/staff access from ${email}` : `grant "${role}" access to ${email}`;
+  if (!confirm(`Are you sure you want to ${label}?`)) return;
+  const btn = $("role-save-btn");
+  const status = $("role-status");
+  btn.disabled = true;
+  status.classList.add("hidden");
+  try {
+    const res = await apiCall("admin/setRole", { email, role });
+    status.textContent = `Done! ${res.email || email} is now: ${res.role}. Have them sign out and back in to refresh their session.`;
+    status.classList.remove("hidden", "error-text");
+    showToast(`Updated role for ${res.email || email}`);
+  } catch (err) {
+    status.textContent = err.message || "Could not update role.";
+    status.classList.remove("hidden");
+    status.classList.add("error-text");
+    showToast(err.message || "Could not update role.");
+  } finally {
+    btn.disabled = false;
+  }
+});
