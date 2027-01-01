@@ -24,20 +24,7 @@
         Paste your Firebase Web App config in <code>admin-web/app.js</code> (from Firebase Console → Project Settings → Web app) before signing in.
       </div>
 
-      <form id="login-form" class="stack">
-        <label class="field">
-          <span>Admin email</span>
-          <input id="email-input" type="email" autocomplete="email" required placeholder="admin@forpet.in" />
-        </label>
-        <label class="field">
-          <span>Password</span>
-          <input id="password-input" type="password" autocomplete="current-password" required placeholder="••••••••" />
-        </label>
-        <button id="email-signin-btn" type="submit" class="btn btn-primary">Sign in with Email</button>
-      </form>
-
-      <div class="divider"><span>or</span></div>
-      <button id="google-signin-btn" type="button" class="btn btn-secondary">Continue with Google</button>
+      <button id="google-signin-btn" type="button" class="btn btn-primary">Continue with Google</button>
       <p id="auth-error" class="error-text hidden"></p>
       <p class="muted tiny">
         Access requires a verified email address (<code>email_verified: true</code>) and an <code>admin</code> or <code>staff</code> custom claim granted via <code>server/src/grantAdmin.ts</code>.

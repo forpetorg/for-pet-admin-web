@@ -3,7 +3,6 @@ import {
   getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
-  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -110,17 +109,6 @@ async function apiCall(name, payload = {}) {
 }
 
 // Auth UI
-$("login-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  $("auth-error").classList.add("hidden");
-  try {
-    await signInWithEmailAndPassword(auth, $("email-input").value.trim(), $("password-input").value);
-  } catch (err) {
-    $("auth-error").textContent = err.message || "Sign-in failed.";
-    $("auth-error").classList.remove("hidden");
-  }
-});
-
 $("google-signin-btn").addEventListener("click", async () => {
   $("auth-error").classList.add("hidden");
   try {
