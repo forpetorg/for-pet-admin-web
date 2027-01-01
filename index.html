@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Forpet Admin Portal</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Login View -->
+  <main id="auth-view" class="auth-shell">
+    <section class="auth-card">
+      <div class="brand-row">
+        <div class="brand-badge">F</div>
+        <div>
+          <h1>Forpet Admin</h1>
+          <p class="muted">Provider verification &amp; moderation console</p>
+        </div>
+      </div>
+
+      <div id="config-warning" class="banner banner-warn hidden">
+        Paste your Firebase Web App config in <code>admin-web/app.js</code> (from Firebase Console → Project Settings → Web app) before signing in.
+      </div>
+
+      <form id="login-form" class="stack">
+        <label class="field">
+          <span>Admin email</span>
+          <input id="email-input" type="email" autocomplete="email" required placeholder="admin@forpet.in" />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="password-input" type="password" autocomplete="current-password" required placeholder="••••••••" />
+        </label>
+        <button id="email-signin-btn" type="submit" class="btn btn-primary">Sign in with Email</button>
+      </form>
+
+      <div class="divider"><span>or</span></div>
+      <button id="google-signin-btn" type="button" class="btn btn-secondary">Continue with Google</button>
+      <p id="auth-error" class="error-text hidden"></p>
+      <p class="muted tiny">
+        Access requires a verified email address (<code>email_verified: true</code>) and an <code>admin</code> or <code>staff</code> custom claim granted via <code>server/src/grantAdmin.ts</code>.
+      </p>
+    </section>
+  </main>
+
+  <!-- Dashboard View -->
+  <div id="app-view" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-row">
+          <div class="brand-badge sm">F</div>
+          <div>
+            <strong>Forpet Admin</strong>
+            <div id="user-pill" class="muted tiny"></div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="expire-stale-btn" class="btn btn-secondary btn-sm">Expire &gt;24h</button>
+          <button id="refresh-btn" class="btn btn-secondary btn-sm">Refresh</button>
+          <button id="signout-btn" class="btn btn-ghost btn-sm">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Admin sections">
+      <button class="tab active" data-tab="providers">Providers</button>
+      <button class="tab" data-tab="bookings">Bookings</button>
+      <button class="tab" data-tab="tickets">Tickets</button>
+      <button class="tab" data-tab="moderation">Moderation</button>
+      <button class="tab" data-tab="audit">Audit Logs</button>
+      <button class="tab" data-tab="controls">Controls</button>
+    </nav>
+
+    <main class="container">
+      <!-- Providers Tab -->
+      <section id="tab-providers" class="tab-panel">
+        <div class="panel-header">
+          <div class="chip-row" id="provider-status-chips">
+            <button class="chip active" data-status="pending">Pending</button>
+            <button class="chip" data-status="approved">Approved</button>
+            <button class="chip" data-status="rejected">Rejected</button>
+          </div>
+          <input id="provider-search" class="search-input" type="search" placeholder="Search business name or area..." />
+        </div>
+        <div id="providers-list" class="grid"></div>
+      </section>
+
+      <!-- Bookings Tab -->
+      <section id="tab-bookings" class="tab-panel hidden">
+        <div class="panel-header">
+          <input id="booking-search" class="search-input" type="search" placeholder="Search booking ID, UID, business, pet..." />
+          <button id="booking-search-btn" class="btn btn-primary btn-sm">Search</button>
+        </div>
+        <div id="bookings-list" class="stack"></div>
+      </section>
+
+      <!-- Tickets Tab -->
+      <section id="tab-tickets" class="tab-panel hidden">
+        <div id="tickets-list" class="stack"></div>
+      </section>
+
+      <!-- Moderation Tab -->
+      <section id="tab-moderation" class="tab-panel hidden">
+        <div id="moderation-list" class="stack"></div>
+      </section>
+
+      <!-- Audit Logs Tab -->
+      <section id="tab-audit" class="tab-panel hidden">
+        <div id="audit-list" class="stack"></div>
+      </section>
+
+      <!-- Controls Tab -->
+      <section id="tab-controls" class="tab-panel hidden">
+        <form id="controls-form" class="card stack max-w-md">
+          <h2>Global App Controls</h2>
+          <p class="muted tiny">Admin-only. Changes apply to <code>appConfig/global</code> in Firestore.</p>
+          <label class="toggle-row">
+            <span>Bookings enabled</span>
+            <input id="ctrl-booking-enabled" type="checkbox" />
+          </label>
+          <label class="toggle-row">
+            <span>Maintenance mode</span>
+            <input id="ctrl-maintenance-mode" type="checkbox" />
+          </label>
+          <label class="field">
+            <span>Minimum supported versionCode</span>
+            <input id="ctrl-min-version" type="number" min="1" max="999999" required />
+          </label>
+          <label class="field">
+            <span>Announcement banner (max 240 chars)</span>
+            <textarea id="ctrl-announcement" maxlength="240" rows="3" placeholder="Optional notice for all users..."></textarea>
+          </label>
+          <button id="ctrl-save-btn" type="submit" class="btn btn-primary" disabled>Save controls</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Reject Modal -->
+  <div id="reject-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="reject-title">
+    <div class="modal-card stack">
+      <h3 id="reject-title">Reject provider?</h3>
+      <p class="muted tiny">Explain clearly what the provider must fix before resubmitting (5–240 characters).</p>
+      <textarea id="reject-reason" maxlength="240" rows="3" placeholder="e.g. Please upload a clearer shop license photo."></textarea>
+      <div class="muted tiny"><span id="reject-count">0</span>/240</div>
+      <div class="row-end">
+        <button id="reject-cancel-btn" type="button" class="btn btn-ghost">Cancel</button>
+        <button id="reject-confirm-btn" type="button" class="btn btn-danger" disabled>Reject listing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Proof Image Modal -->
+  <div id="proof-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card proof-modal-card stack">
+      <div class="row-between">
+        <strong id="proof-modal-label">Document proof</strong>
+        <button id="proof-close-btn" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+      <img id="proof-modal-img" alt="Verification proof" />
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
